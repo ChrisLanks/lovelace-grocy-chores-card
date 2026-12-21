@@ -974,9 +974,12 @@ class GrocyChoresCard extends LitElement {
         if (!this._rescheduleItem) {
             return;
         }
+        // Keep a reference: _closeRescheduleDialog() clears this._rescheduleItem
+        const item = this._rescheduleItem;
+        const itemLabel = item.__type === "chore" ? "Chore" : "Task";
 
         try {
-            const isChore = this._rescheduleItem.__type === "chore";
+            const isChore = item.__type === "chore";
             const tomorrow = DateTime.now().plus({ days: 1 });
             const tomorrowDateStr = tomorrow.toFormat('yyyy-MM-dd');
 
@@ -1005,10 +1008,10 @@ class GrocyChoresCard extends LitElement {
                 }
                 
                 // Get original chore data to preserve assigned user
-                const grocyEntity = this.entities.find(e => e.attributes.chores || e.attributes.tasks);
+                const grocyEntity = this.entities.find(e => e.attributes.chores);
                 let assignedUserId = "";
                 if (grocyEntity) {
-                    const originalChore = grocyEntity.attributes.chores.find(c => c.id === this._rescheduleItem.id);
+                    const originalChore = grocyEntity.attributes.chores.find(c => c.id === item.id);
                     if (originalChore && originalChore.next_execution_assigned_user) {
                         assignedUserId = String(originalChore.next_execution_assigned_user.id);
                     }
@@ -1017,7 +1020,7 @@ class GrocyChoresCard extends LitElement {
                 // Use Grocy service to update the chore
                 await this._hass.callService("grocy", "update_generic", {
                     entity_type: "chores",
-                    object_id: this._rescheduleItem.id,
+                    object_id: item.id,
                     data: {
                         rescheduled_date: dateTimeStr,
                         rescheduled_next_execution_assigned_to_user_id: assignedUserId
@@ -1030,7 +1033,7 @@ class GrocyChoresCard extends LitElement {
                     throw new Error("Grocy entity not found");
                 }
                 
-                const originalTask = grocyEntity.attributes.tasks.find(t => t.id === this._rescheduleItem.id);
+                const originalTask = grocyEntity.attributes.tasks.find(t => t.id === item.id);
                 if (!originalTask) {
                     throw new Error("Original task data not found");
                 }
@@ -1048,7 +1051,7 @@ class GrocyChoresCard extends LitElement {
                 // Use Grocy service to update the task
                 await this._hass.callService("grocy", "update_generic", {
                     entity_type: "tasks",
-                    object_id: this._rescheduleItem.id,
+                    object_id: item.id,
                     data: taskData
                 });
             }
@@ -1057,7 +1060,7 @@ class GrocyChoresCard extends LitElement {
             // Refresh the card by requesting an update
             this.requestUpdate();
             if (this.config.browser_mod) {
-                const itemType = this._rescheduleItem.__type === "chore" ? "Chore" : "Task";
+                const itemType = itemLabel;
                 this._hass.callService("browser_mod", "notification", {
                     message: this._translate(`${itemType} rescheduled to next day`),
                     notification_id: "grocy-reschedule"
@@ -1065,7 +1068,7 @@ class GrocyChoresCard extends LitElement {
             }
         } catch (error) {
             console.error("Error skipping to next day:", error);
-            const itemType = this._rescheduleItem.__type === "chore" ? "chore" : "task";
+            const itemType = itemLabel.toLowerCase();
             alert(this._translate(`Failed to skip ${itemType} to next day: `) + (error.message || error));
         }
     }
@@ -1074,6 +1077,9 @@ class GrocyChoresCard extends LitElement {
         if (!this._rescheduleItem) {
             return;
         }
+        // Keep a reference: _closeRescheduleDialog() clears this._rescheduleItem
+        const item = this._rescheduleItem;
+        const itemLabel = item.__type === "chore" ? "Chore" : "Task";
 
         const dateStr = this.shadowRoot.getElementById('reschedule-date').value;
 
@@ -1083,7 +1089,7 @@ class GrocyChoresCard extends LitElement {
         }
 
         try {
-            if (this._rescheduleItem.__type === "chore") {
+            if (item.__type === "chore") {
                 // For chores: combine date and time into "YYYY-MM-DD HH:MM:SS"
                 const timeInput = this.shadowRoot.getElementById('reschedule-time');
                 const timeStr = timeInput ? timeInput.value : null;
@@ -1103,10 +1109,10 @@ class GrocyChoresCard extends LitElement {
                 }
                 
                 // Get original chore data to preserve assigned user
-                const grocyEntity = this.entities.find(e => e.attributes.chores || e.attributes.tasks);
+                const grocyEntity = this.entities.find(e => e.attributes.chores);
                 let assignedUserId = "";
                 if (grocyEntity) {
-                    const originalChore = grocyEntity.attributes.chores.find(c => c.id === this._rescheduleItem.id);
+                    const originalChore = grocyEntity.attributes.chores.find(c => c.id === item.id);
                     if (originalChore && originalChore.next_execution_assigned_user) {
                         assignedUserId = String(originalChore.next_execution_assigned_user.id);
                     }
@@ -1115,7 +1121,7 @@ class GrocyChoresCard extends LitElement {
                 // Use Grocy service to update the chore
                 await this._hass.callService("grocy", "update_generic", {
                     entity_type: "chores",
-                    object_id: this._rescheduleItem.id,
+                    object_id: item.id,
                     data: {
                         rescheduled_date: dateTimeStr,
                         rescheduled_next_execution_assigned_to_user_id: assignedUserId
@@ -1129,7 +1135,7 @@ class GrocyChoresCard extends LitElement {
                     throw new Error("Grocy entity not found");
                 }
                 
-                const originalTask = grocyEntity.attributes.tasks.find(t => t.id === this._rescheduleItem.id);
+                const originalTask = grocyEntity.attributes.tasks.find(t => t.id === item.id);
                 if (!originalTask) {
                     throw new Error("Original task data not found");
                 }
@@ -1148,7 +1154,7 @@ class GrocyChoresCard extends LitElement {
                 // Use Grocy service to update the task
                 await this._hass.callService("grocy", "update_generic", {
                     entity_type: "tasks",
-                    object_id: this._rescheduleItem.id,
+                    object_id: item.id,
                     data: taskData
                 });
             }
@@ -1157,7 +1163,7 @@ class GrocyChoresCard extends LitElement {
             // Refresh the card by requesting an update
             this.requestUpdate();
             if (this.config.browser_mod) {
-                const itemType = this._rescheduleItem.__type === "chore" ? "Chore" : "Task";
+                const itemType = itemLabel;
                 this._hass.callService("browser_mod", "notification", {
                     message: this._translate(`${itemType} rescheduled`),
                     notification_id: "grocy-reschedule"
@@ -1165,7 +1171,7 @@ class GrocyChoresCard extends LitElement {
             }
         } catch (error) {
             console.error("Error rescheduling item:", error);
-            const itemType = this._rescheduleItem.__type === "chore" ? "chore" : "task";
+            const itemType = itemLabel.toLowerCase();
             alert(this._translate(`Failed to reschedule ${itemType}: `) + (error.message || error));
         }
     }
@@ -1216,14 +1222,14 @@ class GrocyChoresCard extends LitElement {
                     <ha-button 
                         slot="secondaryAction" 
                         @click=${() => this._assignToMe()}
-                        outlined>
+                        appearance="plain">
                         ${this._translate("Assign to me")}
                     </ha-button>
                 ` : nothing}
                 <ha-button 
                     slot="primaryAction" 
                     @click=${() => this._closeDescriptionDialog()}
-                    raised>
+                    appearance="accent">
                     ${this._translate("OK")}
                 </ha-button>
             </ha-dialog>
@@ -1246,11 +1252,11 @@ class GrocyChoresCard extends LitElement {
                 <div>
                     <!-- Skip to next day button -->
                     <div style="margin-bottom: 16px;">
-                        <ha-button 
+                        <ha-button
                             @click=${() => this._skipToNextDay()}
-                            raised
+                            appearance="filled"
                             style="width: 100%;">
-                            <ha-icon icon="mdi:skip-next-circle-outline" style="margin-right: 8px;"></ha-icon>
+                            <ha-icon slot="start" icon="mdi:skip-next-circle-outline"></ha-icon>
                             ${this._translate("Skip to next day")}
                         </ha-button>
                     </div>
@@ -1282,13 +1288,13 @@ class GrocyChoresCard extends LitElement {
                 <ha-button 
                     slot="primaryAction" 
                     @click=${() => this._doReschedule()}
-                    raised>
+                    appearance="accent">
                     ${this._translate("Reschedule")}
                 </ha-button>
                 <ha-button 
                     slot="secondaryAction" 
                     @click=${() => this._closeRescheduleDialog()}
-                    outlined>
+                    appearance="plain">
                     ${this._translate("Cancel")}
                 </ha-button>
             </ha-dialog>
