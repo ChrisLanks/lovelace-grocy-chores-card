@@ -2,6 +2,8 @@
 
 # grocy-chores-card
 
+> **Fork note:** `grocy-chores-card.js` in the repo root is the built bundle that Marketplace/HACS installs. Edit `src/`, then run `npm run build` (Node 18+) and copy `output/grocy-chores-card.js` to the root, or re-apply `patch_skip.py` to a fresh upstream release bundle.
+
 A Lovelace custom card for [custom component Grocy](https://github.com/custom-components/grocy) in Home Assistant.
 
 <img src="https://github.com/clarinetJWD/lovelace-grocy-chores-card/blob/master/grocy-chores-card.png" alt="Grocy Chores Card" />
